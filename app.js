@@ -50,6 +50,17 @@ function termsMarkup(unit) {
     vocabulary[unit[0]][1].map(([zh,en])=>'<div><dt>'+zh+'</dt><dd>'+english(en)+'</dd></div>').join('')+
     '</dl></section>';
 }
+function formulaMarkup(unit) {
+  const notes = {
+    payback: '假設下一期現金流在期內均勻發生。',
+    'irr-limits': '交叉利率使兩個專案的淨現值相等，差額現金流的 NPV 為零。',
+    mirr: '綜合法。n 是 t=0 到最後一期的間隔數。'
+  };
+  const note = notes[unit[0]];
+  return '<div class="formula">'+unit[5].map(tex=>'<div class="math">'+
+    katex.renderToString(tex, {displayMode:true,output:'mathml'})+'</div>').join('')+
+    (note ? '<p class="meta">'+note+'</p>' : '')+'</div>';
+}
 function quizMarkup(question, i) {
   const [, , zh, options] = question;
   const [en, englishOptions] = englishQuestions[i];
@@ -171,7 +182,7 @@ function render() {
   if (route==='source') {
     main.innerHTML = headings('來源與範圍')+'<div class="panel"><h2>教材</h2><p>'+c.source+'</p><p>'+c.scope+'</p><p>頁碼依上傳版本。投影片的定義、公式和算例用於課堂複習；情境變式與練習題為教學改編。</p></div>'+cards;
   } else if (route==='formulas' && c.units.length) {
-    main.innerHTML = headings('公式與計算')+'<form class="panel" id="calculator">'+calcMarkup(ch)+'<label>利率（Interest Rate, %）<input required type="number" step="any" name="rate" value="'+(ch==='ch6'?8:12)+'"></label><button>計算</button><output aria-live="polite"></output></form>'+c.units.map(u=>'<section class="panel"><h2>'+topicTitle(u)+'</h2><div class="formula">'+u[5]+'</div><p class="meta">'+u[2]+'</p></section>').join('');
+    main.innerHTML = headings('公式與計算')+'<form class="panel" id="calculator">'+calcMarkup(ch)+'<label>利率（Interest Rate, %）<input required type="number" step="any" name="rate" value="'+(ch==='ch6'?8:12)+'"></label><button>計算</button><output aria-live="polite"></output></form>'+c.units.map(u=>'<section class="panel"><h2>'+topicTitle(u)+'</h2>'+formulaMarkup(u)+'<p class="meta">'+u[2]+'</p></section>').join('');
     const form = document.querySelector('#calculator');
     form.onsubmit = event => { event.preventDefault(); form.querySelector('output').textContent = calculate(form,ch); };
   } else if (route==='exam' && c.units.length) {
@@ -196,9 +207,9 @@ function render() {
     main.querySelectorAll('[data-note]').forEach(p=>{p.textContent=memory[ch+'/'+p.dataset.note]?.note || '尚無筆記';});
   } else if (route==='review' && c.units.length) {
     const u = c.units.find(item=>item[0]===topic) || c.units[0];
-    const [slug,title,pages,ask,explain,formula,example,variant,question,answer] = u;
+    const [slug,title,pages,ask,explain,,example,variant,question,answer] = u;
     const m = memory[ch+'/'+slug] ||= {};
-    main.innerHTML = headings(title)+'<p class="chapter-topic-en">'+english(vocabulary[slug][0])+'</p><p class="meta">'+pages+'</p><section class="panel"><h2>'+ask+'</h2><p>'+explain+'</p><div class="formula">'+formula+'</div></section>'+termsMarkup(u)+'<section class="panel"><h2>換個情境試試</h2><div class="actions"><button class="secondary" aria-pressed="true" id="original">示範</button><button class="secondary" aria-pressed="false" id="variant">換條件</button></div><p id="example">'+example+'</p></section><section class="panel"><h2>想一想</h2><p>'+question+'</p><details><summary>查看解析</summary><p>'+answer+'</p></details></section><section class="panel"><label for="notes"><strong>用自己的話寫下觀念</strong></label><textarea rows="4" id="notes"></textarea><p id="storage" hidden role="status">瀏覽器目前無法儲存。</p><button id="done" aria-pressed="'+Boolean(m.done)+'">'+(m.done?'已完成複習':'標記為已複習')+'</button></section>'+cards;
+    main.innerHTML = headings(title)+'<p class="chapter-topic-en">'+english(vocabulary[slug][0])+'</p><p class="meta">'+pages+'</p><section class="panel"><h2>'+ask+'</h2><p>'+explain+'</p>'+formulaMarkup(u)+'</section>'+termsMarkup(u)+'<section class="panel"><h2>換個情境試試</h2><div class="actions"><button class="secondary" aria-pressed="true" id="original">示範</button><button class="secondary" aria-pressed="false" id="variant">換條件</button></div><p id="example">'+example+'</p></section><section class="panel"><h2>想一想</h2><p>'+question+'</p><details><summary>查看解析</summary><p>'+answer+'</p></details></section><section class="panel"><label for="notes"><strong>用自己的話寫下觀念</strong></label><textarea rows="4" id="notes"></textarea><p id="storage" hidden role="status">瀏覽器目前無法儲存。</p><button id="done" aria-pressed="'+Boolean(m.done)+'">'+(m.done?'已完成複習':'標記為已複習')+'</button></section>'+cards;
     if (slug === 'mirr') {
       main.querySelector('details').closest('section').insertAdjacentHTML('afterend', mirrLab);
       bindMirr();

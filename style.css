@@ -9,3 +9,7 @@ h1,h2,h3{line-height:1.25}h1{font-size:clamp(2rem,5vw,3.6rem);margin:.2em 0 .35e
 .terms{margin:0}
 .terms div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.65rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
 .terms dd{margin:0;overflow-wrap:anywhere}
+
+.formula .math{overflow-x:auto;padding:.3rem 0}
+.formula .math math{font-size:1.16em}
+.formula .meta{margin:.4rem 0 0}
