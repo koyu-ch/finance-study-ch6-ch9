@@ -17,7 +17,11 @@ const quizzes = [
  ['ch9','payback','某案的普通回收期是 2.34 年，門檻是 2 年。依此法應如何判斷？',['接受','拒絕','需先算 IRR'],1],
  ['ch9','discounted','折現回收期如何處理每期現金流？',['先折現再累計','先累計再用末期折現','使用會計淨利'],0],
  ['ch9','aar','平均淨利 15,340，平均帳面價值 72,000。AAR 約為何？',['16.13%','21.31%','25%'],1],
- ['ch9','irr','投入 100，一年後收 110，要求報酬率 12%。依 IRR 法怎麼判斷？',['IRR 10%，接受','IRR 12%，接受','IRR 10%，拒絕'],2]
+ ['ch9','irr','投入 100，一年後收 110，要求報酬率 12%。依 IRR 法怎麼判斷？',['IRR 10%，接受','IRR 12%，接受','IRR 10%，拒絕'],2],
+ ['ch9','irr-limits','兩個互斥專案中，A 的 IRR 較高，B 在要求報酬率下的正 NPV 較高。選哪個？',['A','B','兩個都選'],1],
+ ['ch9','mirr','綜合法：t=0 投入 100、t=1 收 100、t=2 支出 25、t=3 收 50。融資與再投資利率均為 10%，MIRR 約是多少？',['10.00%','12.32%','41.72%'],1],
+ ['ch9','mirr','使用講義的再投資法，t=2 的負現金流怎麼處理？',['折回 t=0','與其他非初始現金流一起累積到期末','直接忽略'],1],
+ ['ch9','pi','初始投入 100，未來現金流現值 120，PI 是多少？',['0.83','1.20','20.00'],1]
 ];
 const number = new Intl.NumberFormat('zh-TW',{maximumFractionDigits:4});
 function calcMarkup(ch) {
@@ -59,6 +63,63 @@ function calculate(form,ch) {
   }
   return answer;
 }
+const mirrLab = `<section class="panel">
+  <h2>MIRR 三種方法</h2>
+  <ul>
+    <li><strong>折現法（PDF p.55）</strong>：把負現金流折回 t=0，正現金流留在原時點，再求調整後的 IRR。以示範的數字來看，現金流改成 −120.66、100、0、50。</li>
+    <li><strong>再投資法（PDF p.56）</strong>：保留 t=0，其餘正、負現金流一律移到期末。示範的 t=3 淨額為 100×1.1²−25×1.1＋50＝143.50。</li>
+    <li><strong>綜合法（PDF p.57）</strong>：負數向左折現，正數向右複利。Excel 的 MIRR 函數用這個口徑。</li>
+  </ul>
+  <h3>動手算綜合法</h3>
+  <p>先用預設值算一次。再只改再投資率，觀察哪一邊的金額變了。</p>
+  <form id="mirr-calculator">
+    <label>逐期現金流（從 t=0 開始，以逗號分隔，沒收支填 0）<input name="cashflows" value="-100,100,-25,50" required></label>
+    <label>每期融資利率（%）<input name="finance" type="number" step="any" value="10" required></label>
+    <label>每期再投資利率（%）<input name="reinvest" type="number" step="any" value="10" required></label>
+    <button>計算 MIRR</button>
+    <output aria-live="polite"></output>
+  </form>
+</section>`;
+function mirrResult(form) {
+  const raw = form.elements.cashflows.value.split(/[,，]/).map(value => value.trim());
+  const flows = raw.map(Number);
+  const finance = form.elements.finance.valueAsNumber / 100;
+  const reinvest = form.elements.reinvest.valueAsNumber / 100;
+  if (raw.some((value, i) => !value || !Number.isFinite(flows[i])) ||
+      !flows.some(value => value < 0) || !flows.some(value => value > 0)) {
+    return ['請至少輸入一筆流入與一筆流出。'];
+  }
+  if (![finance, reinvest].every(rate => Number.isFinite(rate) && rate > -1)) {
+    return ['兩種利率都須大於 −100%。'];
+  }
+  const n = flows.length - 1;
+  let pv = 0;
+  let fv = 0;
+  flows.forEach((value, t) => {
+    if (value < 0) pv += -value / (1 + finance) ** t;
+    if (value > 0) fv += value * (1 + reinvest) ** (n - t);
+  });
+  const mirr = Math.expm1(Math.log(fv / pv) / n);
+  if (![pv, fv, mirr].every(Number.isFinite) || pv <= 0 || fv <= 0) return ['數值超出可計算範圍。'];
+  return [
+    '① 流出折回 t=0，投入現值＝' + number.format(pv),
+    '② 流入累積到 t=' + n + '，收入終值＝' + number.format(fv),
+    '③ 開 ' + n + ' 次方後減 1，MIRR＝' + number.format(mirr * 100) + '%'
+  ];
+}
+function bindMirr() {
+  const form = document.querySelector('#mirr-calculator');
+  if (!form) return;
+  form.onsubmit = event => {
+    event.preventDefault();
+    const steps = mirrResult(form).map(step => {
+      const row = document.createElement('div');
+      row.textContent = step;
+      return row;
+    });
+    form.querySelector('output').replaceChildren(...steps);
+  };
+}
 function render() {
   const [id,requested = 'home',topic] = location.hash.slice(1).split('/');
   const ch = Object.hasOwn(chapters,id) ? id : 'ch6';
@@ -79,7 +140,7 @@ function render() {
     const form = document.querySelector('#calculator');
     form.onsubmit = event => { event.preventDefault(); form.querySelector('output').textContent = calculate(form,ch); };
   } else if (route==='exam' && c.units.length) {
-    main.innerHTML = headings('跨章練習')+'<p>第 6 章與第 9 章 p.1–35。依目前教材設計，交卷後可看結果並回到對應主題。</p><form id="quiz">'+quizzes.map(([chapter,unit,question,options],i)=>'<fieldset class="panel"><legend>'+(i+1)+'. '+question+'</legend>'+options.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'<p class="answer" hidden></p></fieldset>').join('')+'<button>交卷核對</button><output aria-live="polite"></output></form>';
+    main.innerHTML = headings('跨章練習')+'<p>第 6 章與第 9 章，包含 MIRR 與獲利指數。依目前教材設計，交卷後可看結果並回到對應主題。</p><form id="quiz">'+quizzes.map(([chapter,unit,question,options],i)=>'<fieldset class="panel"><legend>'+(i+1)+'. '+question+'</legend>'+options.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'<p class="answer" hidden></p></fieldset>').join('')+'<button>交卷核對</button><output aria-live="polite"></output></form>';
     const form = document.querySelector('#quiz');
     form.onsubmit = event => {
       event.preventDefault();
@@ -103,6 +164,10 @@ function render() {
     const [slug,title,pages,ask,explain,formula,example,variant,question,answer] = u;
     const m = memory[ch+'/'+slug] ||= {};
     main.innerHTML = headings(title)+'<p class="meta">'+pages+'</p><section class="panel"><h2>'+ask+'</h2><p>'+explain+'</p><div class="formula">'+formula+'</div></section><section class="panel"><h2>換個情境試試</h2><div class="actions"><button class="secondary" aria-pressed="true" id="original">示範</button><button class="secondary" aria-pressed="false" id="variant">換條件</button></div><p id="example">'+example+'</p></section><section class="panel"><h2>想一想</h2><p>'+question+'</p><details><summary>查看解析</summary><p>'+answer+'</p></details></section><section class="panel"><label for="notes"><strong>用自己的話寫下觀念</strong></label><textarea rows="4" id="notes"></textarea><p id="storage" hidden role="status">瀏覽器目前無法儲存。</p><button id="done" aria-pressed="'+Boolean(m.done)+'">'+(m.done?'已完成複習':'標記為已複習')+'</button></section>'+cards;
+    if (slug === 'mirr') {
+      main.querySelector('details').closest('section').insertAdjacentHTML('afterend', mirrLab);
+      bindMirr();
+    }
     const note = document.querySelector('#notes');
     note.value = m.note || '';
     note.oninput = ()=>{m.note=note.value;save();};
