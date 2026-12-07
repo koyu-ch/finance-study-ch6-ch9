@@ -18,3 +18,76 @@ const chapters = {
   ]},
   ch10: {number:'10',title:'資本投資決策',en:'Making Capital Investment Decisions',scope:'已收到原文教材，課堂投影片待補。',source:'CH10.pdf（69 頁原文教材）',units:[]}
 };
+
+const vocabulary = {
+  timeline: ['Multiple Cash Flows and Timelines', [
+    ['現金流量', 'cash flow (CF)'], ['多筆現金流', 'multiple cash flows'],
+    ['時間軸', 'timeline'], ['現值', 'present value (PV)'], ['終值', 'future value (FV)'],
+    ['折現', 'discounting'], ['複利累積', 'compounding'], ['期末', 'end of period']
+  ]],
+  annuity: ['Ordinary Annuity and Annuity Due', [
+    ['年金', 'annuity'], ['等額現金流', 'level cash flows'], ['普通年金', 'ordinary annuity'],
+    ['期初年金', 'annuity due'], ['年金現值', 'present value of an annuity (PVA)'],
+    ['年金終值', 'future value of an annuity (FVA)'], ['期初', 'beginning of period']
+  ]],
+  growth: ['Perpetuities and Growing Cash Flows', [
+    ['永續年金', 'perpetuity'], ['成長永續年金', 'growing perpetuity'],
+    ['成長年金', 'growing annuity'], ['成長率', 'growth rate (g)'],
+    ['折現率', 'discount rate (r)'], ['剛支付的股利', 'dividend just paid (D₀)'],
+    ['下一期股利', 'next-period dividend (D₁)']
+  ]],
+  rates: ['APR, EAR, and Rate Conversions', [
+    ['名目年利率', 'annual percentage rate (APR)'], ['報價利率', 'quoted interest rate'],
+    ['有效年利率', 'effective annual rate (EAR)'], ['每期利率', 'periodic interest rate'],
+    ['複利頻率', 'compounding frequency'], ['連續複利', 'continuous compounding']
+  ]],
+  loans: ['Loan Types and Amortization', [
+    ['純折價貸款', 'pure discount loan'], ['只付息貸款', 'interest-only loan'],
+    ['攤還貸款', 'amortized loan'], ['貸款攤還', 'loan amortization'],
+    ['本金', 'principal'], ['期初餘額', 'beginning balance'], ['期末餘額', 'ending balance'],
+    ['固定付款', 'fixed payment'], ['固定本金償還', 'fixed principal repayment'],
+    ['到期一次付款', 'bullet payment']
+  ]],
+  npv: ['Net Present Value (NPV)', [
+    ['淨現值', 'net present value (NPV)'], ['初始投資', 'initial investment'],
+    ['要求報酬率', 'required return'], ['折現率', 'discount rate'],
+    ['現金流入', 'cash inflow'], ['現金流出', 'cash outflow'],
+    ['獨立專案', 'independent project']
+  ]],
+  payback: ['Payback Period', [
+    ['普通回收期', 'payback period'], ['回收期法則', 'payback rule'],
+    ['回收期門檻', 'payback cutoff'], ['累計現金流', 'cumulative cash flow'],
+    ['未折現現金流', 'undiscounted cash flows'], ['貨幣時間價值', 'time value of money']
+  ]],
+  discounted: ['Discounted Payback Period', [
+    ['折現回收期', 'discounted payback period'], ['折現現金流', 'discounted cash flow (DCF)'],
+    ['累計折現現金流', 'cumulative discounted cash flow'], ['要求報酬率', 'required return']
+  ]],
+  aar: ['Average Accounting Return (AAR)', [
+    ['平均會計報酬率', 'average accounting return (AAR)'], ['平均會計淨利', 'average net income'],
+    ['平均帳面價值', 'average book value'], ['折舊', 'depreciation'],
+    ['最低報酬門檻', 'target cutoff rate']
+  ]],
+  irr: ['Internal Rate of Return (IRR)', [
+    ['內部報酬率', 'internal rate of return (IRR)'], ['要求報酬率', 'required return'],
+    ['淨現值曲線', 'NPV profile'], ['傳統型現金流', 'conventional cash flows']
+  ]],
+  'irr-limits': ['IRR Limitations and NPV Comparison', [
+    ['非傳統型現金流', 'nonconventional cash flows'], ['多重內部報酬率', 'multiple IRRs'],
+    ['互斥專案', 'mutually exclusive projects'], ['交叉利率', 'crossover rate'],
+    ['差額現金流', 'incremental cash flows'], ['投資型專案', 'investing-type project'],
+    ['融資型專案', 'financing-type project']
+  ]],
+  mirr: ['Modified Internal Rate of Return (MIRR)', [
+    ['修正內部報酬率', 'modified internal rate of return (MIRR)'],
+    ['折現法', 'discounting approach'], ['再投資法', 'reinvestment approach'],
+    ['綜合法', 'combination approach'], ['融資利率', 'finance rate (financing rate)'],
+    ['再投資利率', 'reinvestment rate'], ['負現金流的現值', 'present value of negative cash flows'],
+    ['正現金流的終值', 'future value of positive cash flows'], ['期數', 'number of periods']
+  ]],
+  pi: ['Profitability Index and Investment Criteria', [
+    ['獲利指數', 'profitability index (PI)'], ['效益成本比', 'benefit–cost ratio'],
+    ['初始投資', 'initial investment'], ['資本預算', 'capital budgeting'],
+    ['投資評估準則', 'investment criteria']
+  ]]
+};

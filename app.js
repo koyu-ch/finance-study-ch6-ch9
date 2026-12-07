@@ -23,9 +23,44 @@ const quizzes = [
  ['ch9','mirr','使用講義的再投資法，t=2 的負現金流怎麼處理？',['折回 t=0','與其他非初始現金流一起累積到期末','直接忽略'],1],
  ['ch9','pi','初始投入 100，未來現金流現值 120，PI 是多少？',['0.83','1.20','20.00'],1]
 ];
+const englishQuestions = [
+  ['You deposit 100 today and another 100 one year from now at 8% annually. What is the future value at the end of year 2?'],
+  ['Three equal payments occur at t=0, 1, and 2. What type of annuity is this?', ['Ordinary annuity', 'Annuity due', 'Perpetuity']],
+  ['A growing perpetuity pays 100 next year and grows by 2% annually. What is its present value at a 7% discount rate?'],
+  ['What is the effective annual rate (EAR) for a 12% annual percentage rate (APR), compounded monthly?'],
+  ['What typically happens over time with a fixed-payment amortized loan?', ['Interest takes up a smaller share of each payment', 'The total payment increases', 'The outstanding principal increases']],
+  ['An investment costs 100 today and pays 105 one year from now. The required return is 10%. What is its net present value (NPV)?'],
+  ['A project has a payback period of 2.34 years and a payback cutoff of 2 years. What does the payback rule recommend?', ['Accept', 'Reject', 'Calculate IRR first']],
+  ['How does the discounted payback method treat each cash flow?', ['Discount then accumulate', 'Accumulate then discount at the end', 'Use accounting net income']],
+  ['Average net income is 15,340 and average book value is 72,000. What is the average accounting return (AAR)?'],
+  ['A project costs 100 and pays 110 in one year. The required return is 12%. What does the internal rate of return (IRR) rule recommend?', ['IRR is 10%; accept', 'IRR is 12%; accept', 'IRR is 10%; reject']],
+  ['Projects A and B are mutually exclusive. A has a higher IRR, but B has a higher positive NPV at the required return. Which should you choose?', ['A', 'B', 'Both projects']],
+  ['Using the combination approach, find the modified internal rate of return (MIRR) for cash flows of −100, 100, −25, and 50 at t=0, 1, 2, and 3. The finance rate and reinvestment rate are both 10%.'],
+  ['Under the reinvestment approach taught in the slides, how do you treat the negative cash flow at t=2?', ['Discount it back to t=0', 'Compound it to the terminal date with the other cash flows after t=0', 'Ignore it']],
+  ['The initial investment is 100 and the present value of future cash flows is 120. What is the profitability index (PI)?']
+];
+function english(text) {
+  return '<span lang="en">'+text+'</span>';
+}
+function topicTitle(unit) {
+  return unit[1]+'<small class="term-title">'+english(vocabulary[unit[0]][0])+'</small>';
+}
+function termsMarkup(unit) {
+  return '<section class="panel"><h2>英文專有名詞</h2><dl class="terms">'+
+    vocabulary[unit[0]][1].map(([zh,en])=>'<div><dt>'+zh+'</dt><dd>'+english(en)+'</dd></div>').join('')+
+    '</dl></section>';
+}
+function quizMarkup(question, i) {
+  const [, , zh, options] = question;
+  const [en, englishOptions] = englishQuestions[i];
+  return '<fieldset class="panel"><legend>'+(i+1)+'. '+english(en)+'</legend><p>'+zh+'</p>'+
+    options.map((option,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+
+      (englishOptions ? english(englishOptions[j])+'（'+option+'）' : option)+'</label>').join('')+
+    '<p class="answer" hidden></p></fieldset>';
+}
 const number = new Intl.NumberFormat('zh-TW',{maximumFractionDigits:4});
 function calcMarkup(ch) {
-  if(ch === 'ch6') return '<label>模式 <select name="mode"><option value="fv">多筆終值</option><option value="pv">多筆現值</option><option value="ear">APR 換算 EAR</option></select></label><label>現金流（從 t=0 開始，逗號分隔）<input name="flows" value="100,100,0"></label><label>目標期數（終值用）<input name="period" type="number" min="0" step="1" value="2"></label><label>每年複利次數（EAR 用）<input name="times" type="number" min="1" step="1" value="12"></label>';
+  if(ch === 'ch6') return '<label>模式 <select name="mode"><option value="fv">多筆終值 / Future Value (FV)</option><option value="pv">多筆現值 / Present Value (PV)</option><option value="ear">APR 換算 EAR</option></select></label><label>現金流（從 t=0 開始，逗號分隔）<input name="flows" value="100,100,0"></label><label>目標期數（終值用）<input name="period" type="number" min="0" step="1" value="2"></label><label>每年複利次數（EAR 用）<input name="times" type="number" min="1" step="1" value="12"></label>';
   return '<label>現金流（從 t=0 開始，逗號分隔）<input name="flows" value="-165000,63120,70800,91080"></label>';
 }
 function calculate(form,ch) {
@@ -66,16 +101,16 @@ function calculate(form,ch) {
 const mirrLab = `<section class="panel">
   <h2>MIRR 三種方法</h2>
   <ul>
-    <li><strong>折現法（PDF p.55）</strong>：把負現金流折回 t=0，正現金流留在原時點，再求調整後的 IRR。以示範的數字來看，現金流改成 −120.66、100、0、50。</li>
-    <li><strong>再投資法（PDF p.56）</strong>：保留 t=0，其餘正、負現金流一律移到期末。示範的 t=3 淨額為 100×1.1²−25×1.1＋50＝143.50。</li>
-    <li><strong>綜合法（PDF p.57）</strong>：負數向左折現，正數向右複利。Excel 的 MIRR 函數用這個口徑。</li>
+    <li><strong>折現法（<span lang="en">Discounting Approach</span>，PDF p.55）</strong>：把負現金流折回 t=0，正現金流留在原時點，再求調整後的 IRR。以示範的數字來看，現金流改成 −120.66、100、0、50。</li>
+    <li><strong>再投資法（<span lang="en">Reinvestment Approach</span>，PDF p.56）</strong>：保留 t=0，其餘正、負現金流一律移到期末。示範的 t=3 淨額為 100×1.1²−25×1.1＋50＝143.50。</li>
+    <li><strong>綜合法（<span lang="en">Combination Approach</span>，PDF p.57）</strong>：負數向左折現，正數向右複利。Excel 的 MIRR 函數用這個口徑。</li>
   </ul>
   <h3>動手算綜合法</h3>
   <p>先用預設值算一次。再只改再投資率，觀察哪一邊的金額變了。</p>
   <form id="mirr-calculator">
     <label>逐期現金流（從 t=0 開始，以逗號分隔，沒收支填 0）<input name="cashflows" value="-100,100,-25,50" required></label>
-    <label>每期融資利率（%）<input name="finance" type="number" step="any" value="10" required></label>
-    <label>每期再投資利率（%）<input name="reinvest" type="number" step="any" value="10" required></label>
+    <label>每期融資利率（<span lang="en">Finance Rate</span>）（%）<input name="finance" type="number" step="any" value="10" required></label>
+    <label>每期再投資利率（<span lang="en">Reinvestment Rate</span>）（%）<input name="reinvest" type="number" step="any" value="10" required></label>
     <button>計算 MIRR</button>
     <output aria-live="polite"></output>
   </form>
@@ -129,18 +164,18 @@ function render() {
   const active = test => test ? ' aria-current="page"' : '';
   const nav = [['home','章節首頁'],...(c.units.length?[['review','觀念複習'],['formulas','公式與計算'],['exam','跨章練習'],['progress','筆記與進度']]:[]),['source','來源與範圍']];
   document.querySelector('#chapters').innerHTML = Object.entries(chapters).map(([k,v])=>'<a'+active(k===ch)+' href="#'+k+'/home">第 '+Number(v.number)+' 章</a>').join('');
-  document.querySelector('#sidebar').innerHTML = nav.map(([r,name])=>'<a'+active(r===route)+' href="'+href(r)+'">'+name+'</a>').join('')+'<div class="topic-links"><p>'+c.title+'</p>'+c.units.map(u=>'<a'+active(route==='review'&&topic===u[0])+' href="'+href('review/'+u[0])+'">'+u[1]+'</a>').join('')+'</div>';
+  document.querySelector('#sidebar').innerHTML = nav.map(([r,name])=>'<a'+active(r===route)+' href="'+href(r)+'">'+name+'</a>').join('')+'<div class="topic-links"><p>'+c.title+'</p>'+c.units.map(u=>'<a'+active(route==='review'&&topic===u[0])+' href="'+href('review/'+u[0])+'">'+topicTitle(u)+'</a>').join('')+'</div>';
   const done = c.units.filter(u=>memory[ch+'/'+u[0]]?.done).length;
   const headings = text=>'<p class="eyebrow">CHAPTER '+c.number+' / '+c.en+'</p><h1>'+text+'</h1>';
-  const cards = '<div class="grid">'+c.units.map(u=>'<a class="tile" href="'+href('review/'+u[0])+'"><strong>'+u[1]+(memory[ch+'/'+u[0]]?.done?' ✓':'')+'</strong><span class="meta">'+u[2]+'</span></a>').join('')+'</div>';
+  const cards = '<div class="grid">'+c.units.map(u=>'<a class="tile" href="'+href('review/'+u[0])+'"><strong>'+topicTitle(u)+(memory[ch+'/'+u[0]]?.done?' ✓':'')+'</strong><span class="meta">'+u[2]+'</span></a>').join('')+'</div>';
   if (route==='source') {
     main.innerHTML = headings('來源與範圍')+'<div class="panel"><h2>教材</h2><p>'+c.source+'</p><p>'+c.scope+'</p><p>頁碼依上傳版本。投影片的定義、公式和算例用於課堂複習；情境變式與練習題為教學改編。</p></div>'+cards;
   } else if (route==='formulas' && c.units.length) {
-    main.innerHTML = headings('公式與計算')+'<form class="panel" id="calculator">'+calcMarkup(ch)+'<label>利率（%）<input required type="number" step="any" name="rate" value="'+(ch==='ch6'?8:12)+'"></label><button>計算</button><output aria-live="polite"></output></form>'+c.units.map(u=>'<section class="panel"><h2>'+u[1]+'</h2><div class="formula">'+u[5]+'</div><p class="meta">'+u[2]+'</p></section>').join('');
+    main.innerHTML = headings('公式與計算')+'<form class="panel" id="calculator">'+calcMarkup(ch)+'<label>利率（Interest Rate, %）<input required type="number" step="any" name="rate" value="'+(ch==='ch6'?8:12)+'"></label><button>計算</button><output aria-live="polite"></output></form>'+c.units.map(u=>'<section class="panel"><h2>'+topicTitle(u)+'</h2><div class="formula">'+u[5]+'</div><p class="meta">'+u[2]+'</p></section>').join('');
     const form = document.querySelector('#calculator');
     form.onsubmit = event => { event.preventDefault(); form.querySelector('output').textContent = calculate(form,ch); };
   } else if (route==='exam' && c.units.length) {
-    main.innerHTML = headings('跨章練習')+'<p>第 6 章與第 9 章，包含 MIRR 與獲利指數。依目前教材設計，交卷後可看結果並回到對應主題。</p><form id="quiz">'+quizzes.map(([chapter,unit,question,options],i)=>'<fieldset class="panel"><legend>'+(i+1)+'. '+question+'</legend>'+options.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'<p class="answer" hidden></p></fieldset>').join('')+'<button>交卷核對</button><output aria-live="polite"></output></form>';
+    main.innerHTML = headings('跨章練習')+'<p>第 6 章與第 9 章，包含 MIRR 與獲利指數。依目前教材設計，交卷後可看結果並回到對應主題。</p><form id="quiz">'+quizzes.map(quizMarkup).join('')+'<button>交卷核對</button><output aria-live="polite"></output></form>';
     const form = document.querySelector('#quiz');
     form.onsubmit = event => {
       event.preventDefault();
@@ -151,7 +186,7 @@ function render() {
         const right = value === String(correct);
         score += Number(right);
         const result = form.querySelectorAll('.answer')[i];
-        result.innerHTML = (right?'答對':value===null?'未作答':'答錯')+'。答案是 '+options[correct]+'。 <a href="#'+chapter+'/review/'+unit+'">回到觀念複習</a>';
+        result.innerHTML = (right?'答對':value===null?'未作答':'答錯')+'。答案是 '+(englishQuestions[i][1]?.[correct] ? english(englishQuestions[i][1][correct])+'（'+options[correct]+'）' : options[correct])+'。 <a href="#'+chapter+'/review/'+unit+'">回到觀念複習</a>';
         result.hidden = false;
       });
       form.querySelector('output').textContent = score+' / '+quizzes.length+' 題答對';
@@ -163,7 +198,7 @@ function render() {
     const u = c.units.find(item=>item[0]===topic) || c.units[0];
     const [slug,title,pages,ask,explain,formula,example,variant,question,answer] = u;
     const m = memory[ch+'/'+slug] ||= {};
-    main.innerHTML = headings(title)+'<p class="meta">'+pages+'</p><section class="panel"><h2>'+ask+'</h2><p>'+explain+'</p><div class="formula">'+formula+'</div></section><section class="panel"><h2>換個情境試試</h2><div class="actions"><button class="secondary" aria-pressed="true" id="original">示範</button><button class="secondary" aria-pressed="false" id="variant">換條件</button></div><p id="example">'+example+'</p></section><section class="panel"><h2>想一想</h2><p>'+question+'</p><details><summary>查看解析</summary><p>'+answer+'</p></details></section><section class="panel"><label for="notes"><strong>用自己的話寫下觀念</strong></label><textarea rows="4" id="notes"></textarea><p id="storage" hidden role="status">瀏覽器目前無法儲存。</p><button id="done" aria-pressed="'+Boolean(m.done)+'">'+(m.done?'已完成複習':'標記為已複習')+'</button></section>'+cards;
+    main.innerHTML = headings(title)+'<p class="chapter-topic-en">'+english(vocabulary[slug][0])+'</p><p class="meta">'+pages+'</p><section class="panel"><h2>'+ask+'</h2><p>'+explain+'</p><div class="formula">'+formula+'</div></section>'+termsMarkup(u)+'<section class="panel"><h2>換個情境試試</h2><div class="actions"><button class="secondary" aria-pressed="true" id="original">示範</button><button class="secondary" aria-pressed="false" id="variant">換條件</button></div><p id="example">'+example+'</p></section><section class="panel"><h2>想一想</h2><p>'+question+'</p><details><summary>查看解析</summary><p>'+answer+'</p></details></section><section class="panel"><label for="notes"><strong>用自己的話寫下觀念</strong></label><textarea rows="4" id="notes"></textarea><p id="storage" hidden role="status">瀏覽器目前無法儲存。</p><button id="done" aria-pressed="'+Boolean(m.done)+'">'+(m.done?'已完成複習':'標記為已複習')+'</button></section>'+cards;
     if (slug === 'mirr') {
       main.querySelector('details').closest('section').insertAdjacentHTML('afterend', mirrLab);
       bindMirr();
